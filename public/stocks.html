@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Trading Game - GTA Style</title>
+    <link rel="stylesheet" href="stocks.css">
+</head>
+<body>
+    <!-- Login / Signup Overlay -->
+    <div id="login-overlay" class="login-overlay" style="display: none;">
+        <div class="login-box">
+            <div class="login-header">
+                <h2>📈 STOCK MARKET TRADER</h2>
+                <p class="login-subtitle">Sign in to save your progress</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">LOGIN</button>
+                <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">SIGN UP</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="game-login-form" class="auth-form">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="Enter your email" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" required class="form-input">
+                </div>
+                <button type="submit" class="btn btn-buy btn-block" style="grid-column: span 2;">LOGIN</button>
+                <p id="login-error" class="auth-error" style="display: none;"></p>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="game-signup-form" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Choose a username" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="Enter your email" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Choose a password" required class="form-input">
+                </div>
+                <button type="submit" class="btn btn-next-day btn-block" style="grid-column: span 2;">CREATE ACCOUNT</button>
+                <p id="signup-error" class="auth-error" style="display: none;"></p>
+            </form>
+
+            <div class="login-footer">
+                <a href="index.html?redirect=stocks.html" class="login-alt-link">← Back to main site</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Content -->
+    <div id="game-content" class="game-container" style="display: none;">
+        <!-- Top Navigation Bar -->
+        <div class="top-nav">
+            <div class="nav-left">
+                <h1 class="game-title">📈 STOCK MARKET TRADER</h1>
+            </div>
+            <div class="nav-stats">
+                <div class="nav-stat">
+                    <span class="nav-label">Cash:</span>
+                    <span class="nav-value" id="nav-cash">$5,000</span>
+                </div>
+                <div class="nav-stat">
+                    <span class="nav-label">Assets:</span>
+                    <span class="nav-value" id="nav-assets">$5,000</span>
+                </div>
+                <div class="nav-stat">
+                    <span class="nav-label">Day:</span>
+                    <span class="nav-value" id="nav-day">1</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button id="quick-next-day" class="btn btn-next-day btn-compact">NEXT DAY</button>
+                <button id="toggle-sidebar" class="btn btn-compact" style="background: rgba(0, 212, 255, 0.2); margin-left: 10px;">☰</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">QUICK STATS</div>
+                    <div class="sidebar-stat">
+                        <span>Cash Available</span>
+                        <span id="sidebar-cash" style="color: #00ff88;">$5,000</span>
+                    </div>
+                    <div class="sidebar-stat">
+                        <span>Portfolio Value</span>
+                        <span id="sidebar-portfolio">$0</span>
+                    </div>
+                    <div class="sidebar-stat">
+                        <span>Total Assets</span>
+                        <span id="sidebar-total">$5,000</span>
+                    </div>
+                    <div class="sidebar-stat">
+                        <span>Active Loan</span>
+                        <span id="sidebar-loan" style="color: #00ff88;">None</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">QUICK ACTIONS</div>
+                    <button id="loan-btn" class="sidebar-btn">💰 GET LOAN</button>
+                    <button id="repay-btn" class="sidebar-btn">💳 REPAY LOAN</button>
+                    <button id="sell-all-btn" class="sidebar-btn">⚡ SELL ALL</button>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">ACCOUNT</div>
+                    <button id="save-progress-btn" class="sidebar-btn btn-save">💾 SAVE PROGRESS</button>
+                    <div id="save-status" class="save-status"></div>
+                    <button id="logout-btn" class="sidebar-btn" style="margin-top: 8px; background: rgba(255, 0, 110, 0.1); border-color: rgba(255, 0, 110, 0.3); color: #ff006e;">🚪 LOGOUT</button>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">MARKET STATS</div>
+                    <div id="sidebar-stats" style="font-size: 12px; color: #aaa;"></div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">OBJECTIVES</div>
+                    <div class="objective-item">📈 Buy LOW</div>
+                    <div class="objective-item">📉 Sell HIGH</div>
+                    <div class="objective-item">💰 Build wealth</div>
+                    <div class="objective-item">📊 Diversify</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Search & Filter -->
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search stocks..." class="search-input">
+                    <select id="sector-filter" class="sector-select">
+                        <option value="">All Sectors</option>
+                        <option value="Media">Media</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Banking">Banking</option>
+                        <option value="Tech">Tech</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Construction">Construction</option>
+                        <option value="Real Estate">Real Estate</option>
+                        <option value="Food & Beverage">Food & Beverage</option>
+                        <option value="Agriculture">Agriculture</option>
+                        <option value="Automotive">Automotive</option>
+                        <option value="Energy">Energy</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Tourism">Tourism</option>
+                    </select>
+                </div>
+
+                <!-- Stocks Grid -->
+                <div class="stocks-container">
+                    <div class="stocks-grid" id="stocks-grid">
+                        <!-- Stocks will be generated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Trade Panel -->
+                <div class="panel-section">
+                    <div class="panel-title">TRADE</div>
+                    <div class="trade-form">
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <select id="company-select" class="form-input">
+                                <option value="">-- Select Stock --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" min="1" value="1" class="form-input">
+                        </div>
+
+                        <div class="form-info">
+                            <div class="info-row">
+                                <span>Price:</span>
+                                <span id="selected-price">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span>Total:</span>
+                                <span id="trade-total">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button id="buy-btn" class="btn btn-buy btn-block">BUY</button>
+                            <button id="sell-btn" class="btn btn-sell btn-block">SELL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Holdings -->
+                <div class="panel-section">
+                    <div class="panel-title">YOUR HOLDINGS</div>
+                    <div class="holdings-list" id="holdings-list">
+                        <div class="empty-state">No holdings yet</div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="panel-section">
+                    <div class="panel-title">RECENT ACTIVITY</div>
+                    <div class="transaction-log" id="transaction-log">
+                        <div class="log-entry">Game started</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Detail Modal -->
+    <div class="modal" id="stock-modal" style="display: none;">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">✕</button>
+            
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-symbol">STOCK</h2>
+                    <p id="modal-name">Company Name</p>
+                </div>
+                <div class="modal-price-box">
+                    <div class="modal-price" id="modal-price">$0.00</div>
+                    <div class="modal-change" id="modal-change">0%</div>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- Chart -->
+                <div class="chart-container">
+                    <canvas id="price-chart"></canvas>
+                </div>
+
+                <!-- Price Stats -->
+                <div class="price-stats">
+                    <div class="stat-row">
+                        <span>30 Day High:</span>
+                        <span id="stat-high">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>30 Day Low:</span>
+                        <span id="stat-low">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Average Price:</span>
+                        <span id="stat-avg">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Volatility:</span>
+                        <span id="stat-vol">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Dividend Yield:</span>
+                        <span id="stat-div">-</span>
+                    </div>
+                </div>
+
+                <!-- Analysis -->
+                <div class="analysis-section">
+                    <h3>Technical Analysis</h3>
+                    <div class="analysis-box">
+                        <div class="analysis-item">
+                            <span>Trend:</span>
+                            <span id="analysis-trend" class="analysis-badge">-</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span>Price Position:</span>
+                            <span id="analysis-position" class="analysis-badge">-</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span>Momentum:</span>
+                            <span id="analysis-momentum" class="analysis-badge">-</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span>Recommendation:</span>
+                            <span id="analysis-recommendation" class="analysis-badge recommendation">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Trade -->
+                <div class="quick-trade">
+                    <div class="quick-input">
+                        <label>Quick Buy:</label>
+                        <input type="number" id="quick-quantity" min="1" value="1" class="form-input">
+                    </div>
+                    <button class="btn btn-buy btn-block" id="quick-buy-btn">BUY NOW</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="stocks.js"></script>
+    <script>
+        // ===== Tab Switching =====
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('game-login-form');
+            const signupForm = document.getElementById('game-signup-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const loginError = document.getElementById('login-error');
+            const signupError = document.getElementById('signup-error');
+
+            if (tab === 'login') {
+                loginForm.style.display = 'flex';
+                signupForm.style.display = 'none';
+                tabLogin.classList.add('active');
+                tabSignup.classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'flex';
+                tabLogin.classList.remove('active');
+                tabSignup.classList.add('active');
+            }
+
+            // Clear errors
+            if (loginError) loginError.style.display = 'none';
+            if (signupError) signupError.style.display = 'none';
+        }
+
+        // ===== Show Auth Error =====
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            if (el) {
+                el.textContent = message;
+                el.style.display = 'block';
+            }
+        }
+
+        // ===== Login Form Handler =====
+        const gameLoginForm = document.getElementById('game-login-form');
+        if (gameLoginForm) {
+            gameLoginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const formData = new FormData(gameLoginForm);
+                const email = formData.get('email');
+                const password = formData.get('password');
+
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    showError('login-error', result.message || 'Login failed');
+                    return;
+                }
+
+                // Success - reload to show game
+                window.location.reload();
+            });
+        }
+
+        // ===== Signup Form Handler =====
+        const gameSignupForm = document.getElementById('game-signup-form');
+        if (gameSignupForm) {
+            gameSignupForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const formData = new FormData(gameSignupForm);
+                const username = formData.get('username');
+                const email = formData.get('email');
+                const password = formData.get('password');
+
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password }),
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    showError('signup-error', result.message || 'Signup failed');
+                    return;
+                }
+
+                // Success - reload to show game
+                window.location.reload();
+            });
+        }
+
+        // ===== Save Progress =====
+        const saveBtn = document.getElementById('save-progress-btn');
+        const saveStatus = document.getElementById('save-status');
+
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async function() {
+                try {
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = '⏳ SAVING...';
+                    saveStatus.textContent = '';
+
+                    // Gather game data from stocks.js if available
+                    let progress = {};
+
+                    // Try to get data from the game's global state
+                    if (typeof gameState !== 'undefined' && gameState) {
+                        progress = {
+                            cash: gameState.cash || 5000,
+                            portfolio: gameState.portfolio || [],
+                            day: gameState.day || 1,
+                        };
+                    } else if (typeof getGameState === 'function') {
+                        const state = getGameState();
+                        progress = {
+                            cash: state.cash || 5000,
+                            portfolio: state.portfolio || [],
+                            day: state.day || 1,
+                        };
+                    } else {
+                        // Fallback: read from DOM
+                        const cashEl = document.getElementById('sidebar-cash');
+                        progress = {
+                            cash: cashEl ? parseFloat(cashEl.textContent.replace(/[$,]/g, '')) || 5000 : 5000,
+                            portfolio: [],
+                        };
+                    }
+
+                    const response = await fetch('/api/progress', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ progress }),
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        saveStatus.textContent = '✓ Saved!';
+                        saveStatus.style.color = '#00ff88';
+                        setTimeout(() => {
+                            saveStatus.textContent = '';
+                        }, 3000);
+                    } else {
+                        saveStatus.textContent = '✗ Save failed';
+                        saveStatus.style.color = '#ff006e';
+                    }
+                } catch (err) {
+                    saveStatus.textContent = '✗ Error saving';
+                    saveStatus.style.color = '#ff006e';
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = '💾 SAVE PROGRESS';
+                }
+            });
+        }
+
+        // ===== Logout =====
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+                window.location.href = '/auth/logout';
+            });
+        }
+
+        // ===== Check Login Status & Show UI =====
+        (async function() {
+            const loginOverlay = document.getElementById('login-overlay');
+            const gameContent = document.getElementById('game-content');
+
+            if (typeof fetchMe === 'function') {
+                try {
+                    const data = await fetchMe();
+                    if (data.loggedIn) {
+                        loginOverlay.style.display = 'none';
+                        gameContent.style.display = 'block';
+
+                        // Update UI with user data
+                        if (data.user.progress) {
+                            const cash = data.user.progress.cash || 5000;
+                            const navCash = document.getElementById('nav-cash');
+                            const sidebarCash = document.getElementById('sidebar-cash');
+                            const sidebarTotal = document.getElementById('sidebar-total');
+
+                            const formattedCash = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cash);
+                            if (navCash) navCash.textContent = formattedCash;
+                            if (sidebarCash) sidebarCash.textContent = formattedCash;
+                            if (sidebarTotal) sidebarTotal.textContent = formattedCash;
+
+                            // Try to restore game state if the game supports it
+                            if (typeof restoreGameState === 'function') {
+                                restoreGameState(data.user.progress);
+                            }
+                        }
+                    } else {
+                        loginOverlay.style.display = 'flex';
+                        gameContent.style.display = 'none';
+                    }
+                } catch (err) {
+                    console.error('Error checking login:', err);
+                    loginOverlay.style.display = 'flex';
+                    gameContent.style.display = 'none';
+                }
+            } else {
+                console.error('fetchMe function not found. Make sure app.js is loaded.');
+                loginOverlay.style.display = 'flex';
+                gameContent.style.display = 'none';
+            }
+        })();
+    </script>
+</body>
+</html>
